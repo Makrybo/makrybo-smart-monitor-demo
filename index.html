@@ -266,6 +266,9 @@ body{margin:0;background:var(--bg);color:var(--ink);font:14px Arial,sans-serif}
 .sidebar-label,.eyebrow{font-size:10px;font-weight:bold;letter-spacing:1.6px;color:#859db8;margin:0 14px 12px}
 .primary-nav{display:grid;gap:5px}
 .sidebar-item{width:100%;padding:12px 14px;color:#cad5e3;background:transparent;border:0;border-radius:8px;display:flex;gap:13px;align-items:center;text-align:left;font:inherit;cursor:pointer}
+.sidebar-icon{display:grid;place-items:center;flex:0 0 20px;width:20px;height:20px;color:#007e98}
+.sidebar-icon svg{display:block;width:20px;height:20px}
+html[data-theme=dark] .sidebar-icon{color:#35caff}
 .sidebar-item:hover,.sidebar-item:focus-visible{background:#1b354c;color:white}
 .sidebar-item.active{color:#62e1ce;background:#1b404e;font-weight:600}
 .sidebar-item:focus-visible,.nav-toggle:focus-visible,.nav-backdrop:focus-visible{outline:3px solid #34d6bf;outline-offset:2px}
@@ -277,6 +280,8 @@ body.logged-out main{margin-left:0}
 .demo-strip b{letter-spacing:.8px}
 .topbar{height:65px;background:#fff;border-bottom:1px solid var(--line);padding:0 3%;display:flex;align-items:center;color:#64758b;font-size:13px}
 .nav-toggle{display:none;border:1px solid var(--line);border-radius:8px;background:white;color:var(--ink);font-size:18px;padding:7px 10px;cursor:pointer}
+.topbar #theme-toggle{display:inline-flex;align-items:center;gap:7px}
+.topbar #theme-toggle svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .nav-backdrop{position:fixed;inset:0;background:#0b1c2d80;border:0;padding:0;z-index:5}
 .topbar-right{margin-left:auto;display:flex;align-items:center;gap:10px}
 .live-dot{height:8px;width:8px;border-radius:50%;background:#009b87;display:inline-block}
@@ -767,6 +772,40 @@ html[data-theme=dark] .demo-preview{--bg:#061329;--nav:#07172d;--surface:#0b1c36
   .demo-parameters dl{font-size:9px}
   .demo-parameters dt,.demo-parameters dd{padding:4px 0}
 }
+.demo-preview .sidebar-icon{color:#007e98}
+.demo-preview .sidebar-item.active{color:#007e98;background:#e5f6fa}
+.demo-preview .sidebar-item.active .sidebar-icon{color:inherit}
+html[data-theme=dark] .demo-preview .sidebar-icon{color:#35caff}
+.demo-preview #theme-toggle{display:inline-flex;align-items:center;gap:8px;width:100%;margin-top:auto}
+.demo-preview #theme-toggle svg{flex:0 0 17px;width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.demo-preview .demo-parameters dt{display:flex;align-items:center;gap:7px;min-width:0}
+.demo-parameter-icon{flex:0 0 15px;width:15px;height:15px;color:var(--demo-accent)}
+.demo-parameter-icon path{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.demo-chart-grid{stroke-dasharray:2 4}
+.demo-chart-axis{stroke:var(--line);stroke-width:1}
+.demo-chart-axis-label{fill:var(--muted);font:9px Arial,sans-serif}
+.demo-chart-unit{fill:var(--demo-accent);font:10px Arial,sans-serif;font-weight:700}
+.demo-chart-line{fill:none;stroke:var(--demo-accent);stroke-width:2}
+.demo-chart-point{fill:var(--demo-accent);stroke:var(--surface);stroke-width:1.5}
+.demo-production-bar{fill:var(--demo-chart-bar,#3284ca);opacity:.88}
+.demo-preview{--demo-chart-bar:#3284ca}
+html[data-theme=dark] .demo-preview{--demo-chart-bar:#4b9be0}
+.demo-machine-state{color:#13836b}
+.demo-machine-state.is-idle,#demo-kpi-state.is-idle strong{color:#a46b00}
+.demo-machine-state.is-warning,.demo-kpi.is-warning strong{color:#c06a00}
+.demo-machine-state.is-critical,.demo-kpi.is-critical strong{color:#d84554}
+.demo-machine-state.is-unavailable{color:#778697}
+.demo-machine-state::before{background:currentColor}
+.demo-elb17 .demo-marker.is-warning{background:rgb(192 106 0 / var(--label-opacity,82%));border-color:#ffd08a}
+.demo-elb17 .demo-marker.is-critical{background:rgb(165 34 48 / var(--label-opacity,82%));border-color:#ffb1b8}
+.demo-alarm-item .severity-warning{color:#c06a00}
+.demo-alarm-item .severity-critical{color:#d84554}
+.demo-alarm-item .severity-info{color:var(--muted)}
+.demo-key-alarm{color:#c06a00}
+.demo-key-critical{color:#d84554}
+.demo-key-missing{color:#778697}
+html[data-theme=dark] .demo-machine-state.is-warning,html[data-theme=dark] .demo-alarm-item .severity-warning{color:#ffb454}
+html[data-theme=dark] .demo-machine-state.is-critical,html[data-theme=dark] .demo-alarm-item .severity-critical{color:#ff818a}
 
 </style>
   <script>
@@ -783,7 +822,10 @@ html[data-theme=dark] .demo-preview{--bg:#061329;--nav:#07172d;--surface:#0b1c36
   document.documentElement.dataset.theme = theme;
   const updateButton = () => {
     const button = document.querySelector("#theme-toggle");
-    if (button) button.textContent = theme === "dark" ? "Jasny motyw" : "Ciemny motyw";
+    if (!button) return;
+    const label = button.querySelector("[data-theme-label]");
+    if (label) label.textContent = theme === "dark" ? "Jasny motyw" : "Ciemny motyw";
+    else button.textContent = theme === "dark" ? "Jasny motyw" : "Ciemny motyw";
   };
   document.addEventListener("click", (event) => {
     const button = event.target?.closest?.("#theme-toggle");
@@ -845,7 +887,7 @@ html[data-theme=dark] .demo-preview{--bg:#061329;--nav:#07172d;--surface:#0b1c36
     </div>
     <div class="sidebar-label">MONITORING</div>
     <nav id="primary-nav" class="primary-nav" aria-label="Sekcje panelu"></nav>
-    <button id="theme-toggle" class="button button-light" type="button">Ciemny motyw</button><details class="demo-diagnostics"><summary>Stan motywu (lokalnie)</summary><pre id="demo-diagnostics"></pre></details><div class="sidebar-bottom"><span class="avatar">MK</span><span><b id="sidebar-account">MAKRYBO</b><small id="sidebar-role">Panel testowy</small></span></div>
+    <button id="theme-toggle" class="button button-light" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v2m0 14v2m9-9h-2M5 12H3m15.36-6.36-1.42 1.42M7.06 16.94l-1.42 1.42m12.72 0-1.42-1.42M7.06 7.06 5.64 5.64"/><circle cx="12" cy="12" r="4"/></svg><span data-theme-label>Ciemny motyw</span></button><details class="demo-diagnostics"><summary>Stan motywu (lokalnie)</summary><pre id="demo-diagnostics"></pre></details><div class="sidebar-bottom"><span class="avatar">MK</span><span><b id="sidebar-account">MAKRYBO</b><small id="sidebar-role">Panel testowy</small></span></div>
   </aside>
   <button id="nav-backdrop" class="nav-backdrop" type="button" aria-label="Zamknij menu" hidden></button>
   <main>
@@ -979,7 +1021,7 @@ html[data-theme=dark] .demo-preview{--bg:#061329;--nav:#07172d;--surface:#0b1c36
             <h1 id="demo-machine-title"></h1><span class="demo-client-name" id="demo-client-name"></span>
             <span id="demo-machine-state" class="demo-machine-state">Łączność nieznana</span>
             <span id="demo-updated" class="demo-updated"></span>
-            <span class="demo-badge">DEMO</span><span id="demo-build">DEMO 687c0f64e301</span>
+            <span class="demo-badge">DEMO</span><span id="demo-build">DEMO cc46617aca04</span>
             <div id="demo-machine-picker-slot"></div>
           </header>
           <section class="demo-kpis" aria-label="Syntetyczne wskaźniki maszyny">
@@ -1406,18 +1448,18 @@ const notificationEvents = {
 };
 
 const viewDefinitions = {
-  overview: { title: "Przegląd", icon: "▦", description: "Skrót najważniejszych informacji dla wybranej maszyny." },
-  machines: { title: "Maszyny", icon: "▤", description: "Szczegóły maszyny i jej dostępności." },
-  management: { title: "Klienci i maszyny", icon: "⚙", description: "Zarządzanie kontami klientów oraz maszynami." },
-  modules: { title: "Moduły Smart Monitor", icon: "▣", description: "Rejestr modułów i ich przypisań." },
-  documents: { title: "Dokumentacja", icon: "▧", description: "Dokumenty dla wybranej maszyny." },
-  spindles: { title: "Wrzeciona", icon: "◉", description: "Osobne temperatury każdego wrzeciona." },
-  energy: { title: "Energia", icon: "ϟ", description: "Bieżące wartości energii elektrycznej." },
-  history: { title: "Historia pomiarów", icon: "⌁", description: "Wykres i ostatnie odczyty wybranej maszyny." },
-  alarms: { title: "Alarmy diagnostyczne", icon: "⚠", description: "Progi alarmowe, czasy i historia zdarzeń." },
-  production: { title: "Produkcja i czas pracy", icon: "◷", description: "Statystyki produkcji i czasu pracy." },
-  privacy: { title: "Prywatność i udostępnianie", icon: "◇", description: "Zakres zgody na dostęp MAKRYBO dla tej maszyny." },
-  notifications: { title: "Powiadomienia", icon: "✉", description: "Odbiorcy powiadomień e-mail Twojego konta." },
+  overview: { title: "Przegląd", icon: "M3 12h4l2-7 4 14 2-7h6", description: "Skrót najważniejszych informacji dla wybranej maszyny." },
+  machines: { title: "Maszyny", icon: "M4 20V8l8-5 8 5v12M8 20v-7h8v7M4 9h16", description: "Szczegóły maszyny i jej dostępności." },
+  management: { title: "Klienci i maszyny", icon: "M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2m6-10a4 4 0 1 0 0-8m10 18v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75", description: "Zarządzanie kontami klientów oraz maszynami." },
+  modules: { title: "Moduły Smart Monitor", icon: "M9 3h6v4H9zM5 7h14v14H5zM9 11h6m-6 4h6m-6 3h3", description: "Rejestr modułów i ich przypisań." },
+  documents: { title: "Dokumentacja", icon: "M6 3h8l5 5v13H6zM14 3v6h5M9 13h7m-7 4h7", description: "Dokumenty dla wybranej maszyny." },
+  spindles: { title: "Wrzeciona", icon: "M12 3v4m0 10v4M3 12h4m10 0h4M5.6 5.6l2.8 2.8m7.2 7.2 2.8 2.8m0-12.8-2.8 2.8m-7.2 7.2-2.8 2.8", description: "Osobne temperatury każdego wrzeciona." },
+  energy: { title: "Energia", icon: "M13 2 4 13h7l-1 9 10-13h-7z", description: "Bieżące wartości energii elektrycznej." },
+  history: { title: "Historia pomiarów", icon: "M3 12a9 9 0 1 0 2.64-6.36L3 8m0-5v5h5m4-1v5l4 2", description: "Wykres i ostatnie odczyty wybranej maszyny." },
+  alarms: { title: "Alarmy diagnostyczne", icon: "M12 3 2.8 20h18.4L12 3Zm0 6v5m0 3h.01", description: "Progi alarmowe, czasy i historia zdarzeń." },
+  production: { title: "Produkcja i czas pracy", icon: "M4 19V5m0 14h16M8 16v-5m4 5V7m4 9v-8", description: "Statystyki produkcji i czasu pracy." },
+  privacy: { title: "Prywatność i udostępnianie", icon: "M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Zm-3-11 2 2 4-4", description: "Zakres zgody na dostęp MAKRYBO dla tej maszyny." },
+  notifications: { title: "Powiadomienia", icon: "M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9m-8 12h4", description: "Odbiorcy powiadomień e-mail Twojego konta." },
 };
 
 const baseMetricOptions = [
@@ -4297,7 +4339,7 @@ function buildNavigation() {
     button.className = "sidebar-item";
     button.type = "button";
     button.dataset.view = id;
-    button.innerHTML = `<span aria-hidden="true">${definition.icon}</span>`;
+    button.innerHTML = `<span class="sidebar-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${definition.icon}"/></svg></span>`;
     button.append(document.createTextNode(definition.title));
     button.addEventListener("click", () => {
       activateView(id);
@@ -5080,43 +5122,86 @@ if (resetToken !== null) {
       : "—";
   }
 
+  function svgNode(name, attributes = {}, text = "") {
+    const node = document.createElementNS("http://www.w3.org/2000/svg", name);
+    Object.entries(attributes).forEach(([key, value]) => node.setAttribute(key, value));
+    if (text) node.textContent = text;
+    return node;
+  }
+
+  function parameterIcon(kind) {
+    const paths = {
+      temperature: "M10 14.8V5.3a2 2 0 0 1 4 0v9.5a4.2 4.2 0 1 1-4 0ZM12 8v9",
+      vibration: "M2 12h3l2-5 4 10 3-10 3 5h5",
+      voltage: "M13 2 4 13h7l-1 9 10-13h-7z",
+      current: "M3 7h3m2 0h3m2 0h8M3 12h3m2 0h3m2 0h8M3 17h3m2 0h3m2 0h8",
+      power: "M13 2 4 13h7l-1 9 10-13h-7z",
+    };
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("viewBox", "0 0 24 24");
+    svg.setAttribute("class", "demo-parameter-icon");
+    svg.setAttribute("aria-hidden", "true");
+    svg.append(svgNode("path", { d: paths[kind] || paths.power }));
+    return svg;
+  }
+
+  function timeLabel(timestamp) {
+    return timestamp
+      ? new Date(timestamp).toLocaleTimeString("pl-PL", { timeZone: "Europe/Warsaw", hour: "2-digit", minute: "2-digit" })
+      : "—";
+  }
+
   function chart(machine) {
     const allReadings = window.demoApi.readings(machine.id);
     const range = $("#demo-range").value;
     const readings = range === "today"
       ? allReadings.filter((reading) => isToday(reading.timestamp))
       : allReadings.filter((reading) => Date.now() - Date.parse(reading.timestamp) <= 24 * 60 * 60 * 1000);
-    const values = readings.map((reading) => valueFor(reading, selectedChannel))
-      .filter((value) => value !== null && value !== undefined && Number.isFinite(Number(value)))
-      .map(Number);
-    const min = values.length ? Math.min(...values) - 1 : 0;
-    const max = values.length ? Math.max(...values) + 1 : 1;
-    const points = values.map((value, index) =>
-      `${24 + index * 326 / Math.max(values.length - 1, 1)},${122 - (value - min) * 92 / (max - min)}`
+    const values = readings.map((reading) => ({ raw: valueFor(reading, selectedChannel), timestamp: reading.timestamp }))
+      .filter((entry) => entry.raw !== null && entry.raw !== undefined && entry.raw !== "")
+      .map((entry) => ({ value: Number(entry.raw), timestamp: entry.timestamp }))
+      .filter((entry) => Number.isFinite(entry.value));
+    const numericValues = values.map((entry) => entry.value);
+    const min = numericValues.length ? Math.min(...numericValues) - 1 : 0;
+    const max = numericValues.length ? Math.max(...numericValues) + 1 : 1;
+    const points = values.map((entry, index) =>
+      `${48 + index * 298 / Math.max(values.length - 1, 1)},${120 - (entry.value - min) * 92 / (max - min)}`
     ).join(" ");
-    const line = document.createElementNS("http://www.w3.org/2000/svg", "polyline");
-    line.setAttribute("points", points);
-    line.setAttribute("fill", "none");
-    line.setAttribute("stroke", "currentColor");
-    line.setAttribute("stroke-width", "2");
-    const grid = document.createElementNS("http://www.w3.org/2000/svg", "path");
-    grid.setAttribute("d", "M24 28H350 M24 74H350 M24 122H350");
-    grid.setAttribute("class", "demo-chart-grid");
-    const svg = $("#demo-chart");
-    svg.replaceChildren(grid, ...(values.length ? [line] : []));
     const info = channelInfo(selectedChannel);
+    const grid = svgNode("path", { d: "M48 28H346 M48 74H346 M48 120H346", class: "demo-chart-grid" });
+    const axis = svgNode("path", { d: "M48 24V120H346", class: "demo-chart-axis" });
+    const unit = svgNode("text", { x: "7", y: "17", class: "demo-chart-unit" }, info.unit);
+    const axisLabels = [max, (max + min) / 2, min].map((value, index) =>
+      svgNode("text", { x: "42", y: ["31", "77", "123"][index], "text-anchor": "end", class: "demo-chart-axis-label" }, number(value))
+    );
+    const timeIndexes = [...new Set(values.length > 1 ? [0, Math.floor((values.length - 1) / 2), values.length - 1] : [0])];
+    const timeLabels = timeIndexes.map((index) => svgNode("text", {
+      x: String(48 + index * 298 / Math.max(values.length - 1, 1)),
+      y: "141",
+      "text-anchor": index === values.length - 1 && values.length > 1 ? "end" : index === 0 ? "start" : "middle",
+      class: "demo-chart-axis-label",
+    }, timeLabel(values[index]?.timestamp)));
+    const svg = $("#demo-chart");
+    const line = values.length ? svgNode("polyline", { points, class: "demo-chart-line" }) : null;
+    const pointsMarkup = values.length > 1
+      ? values.filter((_, index) => index === 0 || index === values.length - 1 || index % Math.ceil(values.length / 8) === 0)
+        .map((entry) => {
+          const index = values.indexOf(entry);
+          return svgNode("circle", {
+            cx: String(48 + index * 298 / Math.max(values.length - 1, 1)),
+            cy: String(120 - (entry.value - min) * 92 / (max - min)),
+            r: "2.6",
+            class: "demo-chart-point",
+          });
+        })
+      : [];
+    svg.replaceChildren(grid, axis, unit, ...axisLabels, ...timeLabels, ...(line ? [line, ...pointsMarkup] : []));
     $("#demo-chart-title").textContent = `${info.name} · ${info.unit} · ${range === "today" ? "dziś" : "24 h"}`;
     if (!values.length) {
-      const empty = document.createElementNS("http://www.w3.org/2000/svg", "text");
-      empty.setAttribute("x", "180");
-      empty.setAttribute("y", "80");
-      empty.setAttribute("text-anchor", "middle");
-      empty.setAttribute("class", "demo-chart-empty");
-      empty.textContent = "Brak próbek w tym zakresie";
-      svg.append(empty);
+      svg.append(svgNode("text", { x: "197", y: "78", "text-anchor": "middle", class: "demo-chart-empty" }, "Brak próbek w tym zakresie"));
     }
     svg.setAttribute("aria-label", values.length
-      ? `${info.name}, ${values.length} fikcyjnych próbek`
+      ? `${info.name}, jednostka ${info.unit}, ${values.length} fikcyjnych próbek`
       : `Brak próbek dla ${info.name}`);
   }
 
@@ -5130,22 +5215,38 @@ if (resetToken !== null) {
       ? "—"
       : `${number(Number(latest.machine_on_seconds) / 3600)} h`;
     const svg = $("#demo-production-chart");
-    const max = Math.max(1, ...today.map((reading) => Number(reading.interval_edge_meters) || 0));
+    const values = today.map((reading) => Number(reading.interval_edge_meters) || 0);
+    const max = Math.max(1, ...values);
+    const grid = svgNode("path", { d: "M48 28H346 M48 74H346 M48 120H346", class: "demo-chart-grid" });
+    const axis = svgNode("path", { d: "M48 24V120H346", class: "demo-chart-axis" });
+    const labels = [max, max / 2, 0].map((value, index) =>
+      svgNode("text", { x: "42", y: ["31", "77", "123"][index], "text-anchor": "end", class: "demo-chart-axis-label" }, number(value, 2))
+    );
+    const unit = svgNode("text", { x: "7", y: "17", class: "demo-chart-unit" }, "m");
+    const slot = 298 / Math.max(today.length, 1);
+    const barWidth = Math.max(2, Math.min(12, slot * 0.68));
     const bars = today.map((reading, index) => {
-      const bar = document.createElementNS("http://www.w3.org/2000/svg", "rect");
-      const height = Math.max(2, (Number(reading.interval_edge_meters) || 0) / max * 92);
-      bar.setAttribute("x", String(18 + index * 18));
-      bar.setAttribute("y", String(122 - height));
-      bar.setAttribute("width", "10");
-      bar.setAttribute("height", String(height));
-      bar.setAttribute("rx", "2");
-      bar.setAttribute("class", "demo-production-bar");
+      const value = Number(reading.interval_edge_meters) || 0;
+      const height = Math.max(2, value / max * 92);
+      const bar = svgNode("rect", {
+        x: String(48 + index * slot + (slot - barWidth) / 2),
+        y: String(120 - height),
+        width: String(barWidth),
+        height: String(height),
+        rx: "2",
+        class: "demo-production-bar",
+      });
+      bar.append(svgNode("title", {}, `${timeLabel(reading.timestamp)} · ${number(value, 2)} m`));
       return bar;
     });
-    const baseline = document.createElementNS("http://www.w3.org/2000/svg", "path");
-    baseline.setAttribute("d", "M12 122H348");
-    baseline.setAttribute("class", "demo-chart-grid");
-    svg.replaceChildren(baseline, ...bars);
+    const timeIndexes = [...new Set(today.length > 1 ? [0, Math.floor((today.length - 1) / 2), today.length - 1] : [0])];
+    const timeLabels = timeIndexes.map((index) => svgNode("text", {
+      x: String(48 + index * slot + slot / 2),
+      y: "141",
+      "text-anchor": index === today.length - 1 && today.length > 1 ? "end" : index === 0 ? "start" : "middle",
+      class: "demo-chart-axis-label",
+    }, timeLabel(today[index]?.timestamp)));
+    svg.replaceChildren(grid, axis, unit, ...labels, ...timeLabels, ...bars);
   }
 
   function selectChannel(key) {
@@ -5164,6 +5265,10 @@ if (resetToken !== null) {
     activeMachine = machine.id;
     const reading = window.demoApi.latestReading(machine.id);
     const readings = window.demoApi.readings(machine.id);
+    const alarms = window.demoApi.alarms(machine.id);
+    const severity = alarms.some((item) => item.severity === "critical")
+      ? "critical"
+      : alarms.some((item) => item.severity === "warning") ? "warning" : "";
     const channels = window.demoApi.channels(machine.id).filter((channel) => channel.enabled);
     const spindleChannels = channels.filter((channel) => channel.channel_type === "spindle_temperature");
     if (!channels.some((channel) => channel.channel_key === selectedChannel)) {
@@ -5192,11 +5297,11 @@ if (resetToken !== null) {
     const spindles = $("#demo-spindles");
     markers.replaceChildren();
     spindles.replaceChildren();
-    const alarm = window.demoApi.alarms(machine.id).length > 0;
+    const alarm = alarms.length > 0;
     const addMarker = (key, label, layout, value, unit, index, count) => {
       const button = document.createElement("button");
       button.type = "button";
-      button.className = `demo-marker${alarm && key === "spindle_1" ? " is-alarm" : ""}`;
+      button.className = `demo-marker${alarm && key === "spindle_1" ? ` is-alarm is-${severity}` : ""}`;
       button.dataset.demoChannel = key;
       button.textContent = image.hidden ? label : `${label} ${value ?? "—"}${unit}`;
       setMarkerLayout(button, layout);
@@ -5279,30 +5384,39 @@ if (resetToken !== null) {
     const parameters = $("#demo-parameters");
     parameters.replaceChildren();
     [
-      ["Temperatura szafy", reading.cabinet_temperature, "°C"],
-      ["Drgania RMS", reading.body_vibration, "mm/s"],
-      ["Zasilanie 24V · 1", reading.supply_24v_1, "V"],
-      ["Zasilanie 24V · 2", reading.supply_24v_2, "V"],
-      ["Prąd L1", reading.phase_current_l1, "A"],
-      ["Prąd L2", reading.phase_current_l2, "A"],
-      ["Prąd L3", reading.phase_current_l3, "A"],
-      ["Moc", reading.active_power_kw, "kW"],
-    ].forEach(([name, value, unit]) => {
+      ["Temperatura szafy", reading.cabinet_temperature, "°C", "temperature"],
+      ["Drgania RMS", reading.body_vibration, "mm/s", "vibration"],
+      ["Zasilanie 24V · 1", reading.supply_24v_1, "V", "voltage"],
+      ["Zasilanie 24V · 2", reading.supply_24v_2, "V", "voltage"],
+      ["Prąd L1", reading.phase_current_l1, "A", "current"],
+      ["Prąd L2", reading.phase_current_l2, "A", "current"],
+      ["Prąd L3", reading.phase_current_l3, "A", "current"],
+      ["Moc", reading.active_power_kw, "kW", "power"],
+    ].forEach(([name, value, unit, icon]) => {
       const term = document.createElement("dt");
       const definition = document.createElement("dd");
-      term.textContent = name;
+      term.append(parameterIcon(icon), document.createTextNode(name));
       definition.textContent = value == null ? "—" : `${value} ${unit}`;
       parameters.append(term, definition);
     });
-    const alarms = window.demoApi.alarms(machine.id);
     const latestSpindle = spindleChannels
       .map((channel) => reading.spindle_temperatures[Number(channel.source_position)])
       .filter(Number.isFinite);
     const maxTemperature = latestSpindle.length ? Math.max(...latestSpindle) : null;
-    $("#demo-kpi-state-value").textContent = reading.machine_state || "Brak danych";
-    $("#demo-kpi-state").classList.toggle("is-alarm", alarms.length > 0);
-    $("#demo-machine-state").textContent = `${reading.machine_state || "Stan nieznany"} · symulowany`;
-    $("#demo-machine-state").classList.toggle("is-alarm", alarms.length > 0);
+    const machineState = reading.machine_state || "";
+    $("#demo-kpi-state-value").textContent = severity
+      ? `${severity === "critical" ? "Alarm krytyczny" : "Ostrzeżenie"} · DEMO`
+      : machineState || "Brak danych";
+    $("#demo-kpi-state").classList.toggle("is-warning", severity === "warning");
+    $("#demo-kpi-state").classList.toggle("is-critical", severity === "critical");
+    $("#demo-kpi-state").classList.toggle("is-idle", !severity && machineState === "Przerwa");
+    $("#demo-machine-state").textContent = severity
+      ? `${severity === "critical" ? "Alarm krytyczny" : "Ostrzeżenie"} DEMO · symulowane`
+      : machineState ? `${machineState} · symulowany` : "Brak danych";
+    $("#demo-machine-state").classList.toggle("is-warning", severity === "warning");
+    $("#demo-machine-state").classList.toggle("is-critical", severity === "critical");
+    $("#demo-machine-state").classList.toggle("is-idle", !severity && machineState === "Przerwa");
+    $("#demo-machine-state").classList.toggle("is-unavailable", !severity && !machineState);
     $("#demo-updated").textContent = `Odczyt ${reading.timestamp
       ? new Date(reading.timestamp).toLocaleTimeString("pl-PL", { timeZone: "Europe/Warsaw", hour: "2-digit", minute: "2-digit" })
       : "niedostępny"}`;
@@ -5321,7 +5435,9 @@ if (resetToken !== null) {
         time.dateTime = new Date(item.event_at * 1000).toISOString();
         time.textContent = new Date(item.event_at * 1000).toLocaleTimeString("pl-PL", { timeZone: "Europe/Warsaw", hour: "2-digit", minute: "2-digit" });
         const message = document.createElement("span");
-        message.textContent = item.message;
+        const severityLabel = item.severity === "critical" ? "Alarm krytyczny" : item.severity === "warning" ? "Ostrzeżenie" : "Informacja";
+        message.classList.add(item.severity === "critical" ? "severity-critical" : item.severity === "warning" ? "severity-warning" : "severity-info");
+        message.textContent = `${severityLabel} · ${item.message}`;
         row.append(time, message);
         alarmList.append(row);
       });
